@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadow Virtual Predictor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#111a2c;border-bottom:1px solid #26334b}
+.brand{font-size:25px;font-weight:bold;color:#42e6a4}
+header p{color:#aab6c9;font-size:13px}
+main{max-width:850px;margin:auto;padding:22px}
+h2{font-size:22px}
+.notice{background:#28233b;padding:13px;border-radius:10px;color:#d9caff;font-size:13px;line-height:1.5}
+.panel{background:#141e30;border:1px solid #293750;padding:18px;border-radius:14px;margin:18px 0}
+.match{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #293750}
+.match:last-child{border:0}
+.teams{font-weight:bold;line-height:1.8}
+.tag{font-size:11px;color:#42e6a4;background:#173b35;padding:6px 9px;border-radius:20px}
+button{background:#20c98a;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;color:#06150f;font-size:15px}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #394862;background:#0c1423;color:white;margin:8px 0 15px}
+label{font-size:13px;color:#b9c5d8}
+footer{text-align:center;padding:25px;color:#8995a9;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">⚽ SHADOW VIRTUAL PREDICTOR</div>
+  <p>Virtual football analysis platform</p>
+</header>
+<main>
+  <h2>Welcome to Shadow Predictor</h2>
+  <p style="color:#aab6c9">Explore match information and prediction analysis.</p>
+
+  <div class="notice">
+    DEMO VERSION: The matches below are examples, not live fixtures.
+    Predictions are uncertain and are not guaranteed betting results.
+  </div>
+
+  <section class="panel">
+    <h2>Today's demo matches</h2>
+    <div class="match">
+      <div class="teams">Lions FC<br> Tigers FC</div>
+      <span class="tag">DEMO MATCH</span>
+    </div>
+    <div class="match">
+      <div class="teams">Eagles FC<br> Sharks FC</div>
+      <span class="tag">DEMO MATCH</span>
+    </div>
+    <div class="match">
+      <div class="teams">Wolves FC<br> Falcons FC</div>
+      <span class="tag">DEMO MATCH</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Match analysis</h2>
+    <p style="color:#aab6c9;font-size:13px">
+      Enter a match to prepare an analysis record.
+    </p>
+    <label for="home">Home team</label>
+    <input id="home" placeholder="Enter home team">
+    <label for="away">Away team</label>
+    <input id="away" placeholder="Enter away team">
+    <button onclick="analyse()">Prepare analysis</button>
+    <div id="result" style="margin-top:18px"></div>
+  </section>
+</main>
+<footer>
+  SHADOW VIRTUAL PREDICTOR © 2026<br>
+  Predictions are estimates, never guarantees.
+</footer>
+<script>
+function analyse(){
+ const home=document.getElementById('home').value.trim();
+ const away=document.getElementById('away').value.trim();
+ const result=document.getElementById('result');
+ if(!home||!away){
+   result.innerHTML='<p style="color:#ffadad">Enter both team names first.</p>';
+   return;
+ }
+ result.innerHTML=
+ '<div class="notice"><b>Analysis record created</b><br>'+
+ home+' vs '+away+
+ '<br><br>No verified match data is connected yet. An evidence-based prediction cannot be produced until reliable data is added.</div>';
+}
+</script>
+</body>
+</html>
