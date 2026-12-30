@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 
 <html lang="en">
@@ -8,171 +9,49 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Shadow Virtual Predictor</title>
+<title>SHADOW VIRTUAL PREDICTOR</title>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <style>
 
 *{box-sizing:border-box}
 
-body{
+body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif}
 
- margin:0;
+header{padding:22px;background:#111a2c;border-bottom:1px solid #26334b}
 
- background:#090d18;
+.brand{font-size:23px;font-weight:bold;color:#42e6a4}
 
- color:white;
-
- font-family:Arial,sans-serif;
-
-}
-
-header{
-
- padding:22px;
-
- background:#111a2c;
-
- border-bottom:1px solid #26334b;
-
-}
-
-.brand{font-size:24px;font-weight:bold;color:#42e6a4}
-
-header p{color:#aab6c9;font-size:13px}
+header p,.small{color:#aab6c9;font-size:13px}
 
 main{max-width:850px;margin:auto;padding:18px}
 
-.panel{
-
- background:#141e30;
-
- border:1px solid #293750;
-
- border-radius:18px;
-
- padding:22px;
-
- margin-bottom:20px;
-
-}
+.panel{background:#141e30;border:1px solid #293750;border-radius:17px;padding:20px;margin-bottom:20px}
 
 h2{font-size:21px}
 
-label{
+label{display:block;margin:15px 0 7px;color:#b9c5d8}
 
- display:block;
+input,select{width:100%;padding:15px;background:#090f20;color:white;border:1px solid #394b68;border-radius:10px;font-size:16px}
 
- margin:15px 0 7px;
-
- color:#b9c5d8;
-
-}
-
-input,select{
-
- width:100%;
-
- padding:16px;
-
- background:#090f20;
-
- color:white;
-
- border:1px solid #394b68;
-
- border-radius:10px;
-
- font-size:16px;
-
-}
-
-button{
-
- background:#42e6a4;
-
- color:#071b17;
-
- border:0;
-
- padding:15px 18px;
-
- border-radius:9px;
-
- font-size:15px;
-
- font-weight:bold;
-
- margin-top:16px;
-
- cursor:pointer;
-
-}
+button{background:#42e6a4;color:#071b17;border:0;padding:15px 18px;border-radius:9px;font-weight:bold;margin-top:15px;cursor:pointer}
 
 .secondary{background:#293750;color:white}
 
-.danger{background:#8e3545;color:white}
+.notice{background:#282f43;padding:13px;border-radius:10px;color:#d9cfe8;font-size:13px;line-height:1.6}
 
-button:disabled{opacity:.5}
+#preview{width:100%;max-height:400px;object-fit:contain;margin-top:15px;display:none;border-radius:10px}
 
-.notice{
+#progress{color:#42e6a4;margin-top:15px}
 
- background:#282f43;
+.result{background:#222c43;padding:20px;border-radius:12px;margin-top:20px}
 
- padding:13px;
+.winner{font-size:28px;color:#42e6a4;font-weight:bold}
 
- border-radius:10px;
+.stat{font-size:18px;margin:15px 0}
 
- color:#d9cfe8;
-
- font-size:13px;
-
- line-height:1.6;
-
-}
-
-#preview{
-
- width:100%;
-
- max-height:400px;
-
- object-fit:contain;
-
- margin-top:15px;
-
- border-radius:10px;
-
- display:none;
-
- background:#090f20;
-
-}
-
-.result{
-
- background:#222c43;
-
- padding:20px;
-
- border-radius:12px;
-
- margin-top:20px;
-
-}
-
-.winner{font-size:30px;color:#42e6a4;font-weight:bold}
-
-.stat{font-size:19px;margin:17px 0}
-
-.history-item{
-
- border-top:1px solid #394b68;
-
- padding:15px 0;
-
-}
-
-.small{font-size:13px;color:#aab6c9}
+.history-item{border-top:1px solid #394b68;padding:15px 0}
 
 footer{text-align:center;color:#8995a9;padding:25px;font-size:12px}
 
@@ -186,7 +65,7 @@ footer{text-align:center;color:#8995a9;padding:25px;font-size:12px}
 
 <div class="brand">⚡ SHADOW VIRTUAL PREDICTOR</div>
 
-<p>SPORTYBET INSTANT FOOTBALL ANALYSIS PLATFORM</p>
+<p>SPORTYBET INSTANT FOOTBALL ANALYSIS</p>
 
 </header>
 
@@ -194,17 +73,29 @@ footer{text-align:center;color:#8995a9;padding:25px;font-size:12px}
 
 <section class="panel">
 
-<h2>📸 SportyBet Screenshot Upload</h2>
+<h2>📸 Upload SportyBet Screenshot</h2>
 
-<p class="small">Upload a screenshot of your SportyBet Instant Football match and odds.</p>
+<p class="small">Upload a clear screenshot showing match names and decimal odds.</p>
 
 <input type="file" id="screenshot" accept="image/*">
 
-<img id="preview" alt="Uploaded SportyBet screenshot">
+<img id="preview" alt="SportyBet screenshot preview">
+
+<button id="readBtn" onclick="readScreenshot()" disabled>
+
+READ SCREENSHOT AUTOMATICALLY
+
+</button>
+
+<div id="progress"></div>
+
+<label>Recognised screenshot text</label>
+
+<textarea id="ocrText" rows="7" style="width:100%;background:#090f20;color:white;border:1px solid #394b68;border-radius:10px;padding:12px" placeholder="Recognised text will appear here..."></textarea>
 
 <div class="notice">
 
-Your screenshot is displayed for reference. This version does not automatically read the teams or odds. Enter the information manually below.
+OCR may misread team names or odds, especially on small or unclear screenshots. Always check the extracted information against your original screenshot.
 
 </div>
 
@@ -224,15 +115,15 @@ Your screenshot is displayed for reference. This version does not automatically 
 
 <label>Home win odds (1)</label>
 
-<input id="oddHome" type="number" step="0.01" min="1.01" placeholder="Example: 2.10">
+<input id="oddHome" type="number" step="0.01" min="1.01" placeholder="2.10">
 
 <label>Draw odds (X)</label>
 
-<input id="oddDraw" type="number" step="0.01" min="1.01" placeholder="Example: 3.20">
+<input id="oddDraw" type="number" step="0.01" min="1.01" placeholder="3.20">
 
 <label>Away win odds (2)</label>
 
-<input id="oddAway" type="number" step="0.01" min="1.01" placeholder="Example: 2.80">
+<input id="oddAway" type="number" step="0.01" min="1.01" placeholder="2.80">
 
 <button onclick="analyse()">ANALYSE MATCH</button>
 
@@ -244,7 +135,7 @@ Your screenshot is displayed for reference. This version does not automatically 
 
 <h2>📝 Record Actual Result</h2>
 
-<label>Select analysed match</label>
+<label>Select match</label>
 
 <select id="matchSelect">
 
@@ -256,11 +147,11 @@ Your screenshot is displayed for reference. This version does not automatically 
 
 <select id="actual">
 
-<option value="Home win">Home win</option>
+<option>Home win</option>
 
-<option value="Draw">Draw</option>
+<option>Draw</option>
 
-<option value="Away win">Away win</option>
+<option>Away win</option>
 
 </select>
 
@@ -272,11 +163,9 @@ Your screenshot is displayed for reference. This version does not automatically 
 
 <h2>📚 Match History</h2>
 
-<div id="history">No matches recorded yet.</div>
+<div id="history"></div>
 
 <button class="secondary" onclick="render()">REFRESH HISTORY</button>
-
-<button class="danger" onclick="clearHistory()">CLEAR HISTORY</button>
 
 </section>
 
@@ -284,7 +173,7 @@ Your screenshot is displayed for reference. This version does not automatically 
 
 <h2>📈 Performance Statistics</h2>
 
-<div id="stats">No settled matches yet.</div>
+<div id="stats"></div>
 
 </section>
 
@@ -294,25 +183,23 @@ Your screenshot is displayed for reference. This version does not automatically 
 
 SHADOW VIRTUAL PREDICTOR © 2026<br>
 
-For analysis and educational purposes. No prediction is guaranteed.
+Analysis tool. No outcome is guaranteed.
 
 </footer>
 
 <script>
 
-let matches = [];
+let matches=[];
 
 try{
 
- matches = JSON.parse(
-
- localStorage.getItem("shadowMatches") || "[]"
-
- );
+ matches=JSON.parse(localStorage.getItem("shadowMatches")||"[]");
 
 }catch(e){matches=[];}
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+
+let selectedFile=null;
 
 $("screenshot").addEventListener("change",function(){
 
@@ -320,17 +207,9 @@ $("screenshot").addEventListener("change",function(){
 
  if(!file)return;
 
- if(!file.type.startsWith("image/")){
+ if(!file.type.startsWith("image/")||file.size>8*1024*1024){
 
-  alert("Please upload an image.");
-
-  return;
-
- }
-
- if(file.size>8*1024*1024){
-
-  alert("Please upload an image smaller than 8MB.");
+  alert("Choose an image smaller than 8MB.");
 
   this.value="";
 
@@ -338,19 +217,139 @@ $("screenshot").addEventListener("change",function(){
 
  }
 
- const reader=new FileReader();
+ selectedFile=file;
 
- reader.onload=function(e){
+ $("preview").src=URL.createObjectURL(file);
 
-  $("preview").src=e.target.result;
+ $("preview").style.display="block";
 
-  $("preview").style.display="block";
+ $("readBtn").disabled=false;
 
- };
+ $("progress").textContent="Screenshot ready.";
 
- reader.readAsDataURL(file);
+ $("ocrText").value="";
 
 });
+
+async function readScreenshot(){
+
+ if(!selectedFile)return;
+
+ if(!window.Tesseract){
+
+  alert("OCR library did not load. Check your internet connection and reload.");
+
+  return;
+
+ }
+
+ $("readBtn").disabled=true;
+
+ $("progress").textContent="Reading screenshot... please wait.";
+
+ let worker;
+
+ try{
+
+  worker=await Tesseract.createWorker("eng",1,{
+
+   logger:m=>{
+
+    if(m.status==="recognizing text"){
+
+     $("progress").textContent=
+
+      "Reading screenshot: "+Math.round(m.progress*100)+"%";
+
+    }
+
+   }
+
+  });
+
+  const result=await worker.recognize(selectedFile);
+
+  const text=result.data.text;
+
+  $("ocrText").value=text;
+
+  extractInformation(text);
+
+  $("progress").textContent="Screenshot reading completed. Check the extracted information.";
+
+ }catch(e){
+
+  $("progress").textContent="Reading failed. Try a clearer screenshot.";
+
+  console.error(e);
+
+ }finally{
+
+  if(worker)await worker.terminate();
+
+  $("readBtn").disabled=false;
+
+ }
+
+}
+
+function extractInformation(text){
+
+ // Find decimal odds in the OCR text.
+
+ const odds=[...text.matchAll(/(?<![\d.])(?:1|2|3|4|5|6|7|8|9)\.\d{1,2}(?!\d)/g)]
+
+  .map(x=>Number(x[0]))
+
+  .filter(x=>x>1&&x<100);
+
+ const unique=[...new Set(odds)];
+
+ if(unique.length>=3){
+
+  $("oddHome").value=unique[0].toFixed(2);
+
+  $("oddDraw").value=unique[1].toFixed(2);
+
+  $("oddAway").value=unique[2].toFixed(2);
+
+ }else{
+
+  $("progress").textContent+=" Not enough odds recognised. Enter them manually.";
+
+ }
+
+ // Attempt to recognise a team matchup written as Team A vs Team B.
+
+ const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+
+ let found=false;
+
+ for(let line of lines){
+
+  const match=line.match(/^(.{2,35}?)\s+(?:vs\.?|v\.?)\s+(.{2,35})$/i);
+
+  if(match){
+
+   $("home").value=match[1].trim();
+
+   $("away").value=match[2].trim();
+
+   found=true;
+
+   break;
+
+  }
+
+ }
+
+ if(!found){
+
+  $("progress").textContent+=" Team names need manual checking or entry.";
+
+ }
+
+}
 
 function save(){
 
@@ -378,7 +377,7 @@ function analyse(){
 
  }
 
- if(!Number.isFinite(a)||!Number.isFinite(b)||!Number.isFinite(c)||a<=1||b<=1||c<=1){
+ if(![a,b,c].every(x=>Number.isFinite(x)&&x>1)){
 
   alert("Enter valid decimal odds greater than 1.");
 
@@ -386,17 +385,15 @@ function analyse(){
 
  }
 
- // Normalize implied probabilities to 100%
-
  const total=1/a+1/b+1/c;
 
- const p1=(1/a)/total*100;
+ const p1=100/a/total;
 
- const px=(1/b)/total*100;
+ const px=100/b/total;
 
- const p2=(1/c)/total*100;
+ const p2=100/c/total;
 
- const values=[
+ const outcomes=[
 
   {name:"Home win",value:p1},
 
@@ -404,27 +401,17 @@ function analyse(){
 
   {name:"Away win",value:p2}
 
- ];
+ ].sort((x,y)=>y.value-x.value);
 
- values.sort((x,y)=>y.value-x.value);
-
- const best=values[0];
+ const best=outcomes[0];
 
  const match={
 
-  id:Date.now(),
+  id:Date.now(),home,away,a,b,c,
 
-  home,away,a,b,c,
+  p1,px,p2,prediction:best.name,
 
-  p1:px===-1?0:p1,
-
-  px,p2,
-
-  prediction:best.name,
-
-  actual:"",
-
-  date:new Date().toLocaleString()
+  actual:"",date:new Date().toLocaleString()
 
  };
 
@@ -442,7 +429,7 @@ function analyse(){
 
  <div class="winner">${best.name}</div>
 
- <h3>${home} vs ${away}</h3>
+ <h3>${escapeHTML(home)} vs ${escapeHTML(away)}</h3>
 
  <div class="stat">Home: ${p1.toFixed(1)}%</div>
 
@@ -450,13 +437,7 @@ function analyse(){
 
  <div class="stat">Away: ${p2.toFixed(1)}%</div>
 
- <p class="small">
-
- Calculated from the odds entered, normalized to 100%.
-
- This is not a verified prediction of the virtual match.
-
- </p>
+ <p class="small">Probabilities are calculated from entered odds, not verified match data.</p>
 
  </div>`;
 
@@ -466,25 +447,17 @@ function analyse(){
 
 function saveResult(){
 
- const id=Number($("matchSelect").value);
+ const m=matches.find(x=>x.id===Number($("matchSelect").value));
 
- const match=matches.find(m=>m.id===id);
+ if(!m){alert("Select a match.");return;}
 
- if(!match){
-
-  alert("Select a match first.");
-
-  return;
-
- }
-
- match.actual=$("actual").value;
+ m.actual=$("actual").value;
 
  save();
 
  render();
 
- alert("Actual result saved!");
+ alert("Result saved.");
 
 }
 
@@ -498,11 +471,9 @@ function render(){
 
  <strong>${escapeHTML(m.home)} vs ${escapeHTML(m.away)}</strong>
 
- <p>Estimated: ${m.prediction}</p>
+ <p>Estimated: ${escapeHTML(m.prediction)}</p>
 
- <p class="small">Actual: ${m.actual||"Pending result"}</p>
-
- <p class="small">${escapeHTML(m.date)}</p>
+ <p class="small">Actual: ${escapeHTML(m.actual||"Pending result")}</p>
 
  </div>`).join("")
 
@@ -512,19 +483,13 @@ function render(){
 
  '<option value="">Select a match</option>'+
 
- matches.map(m=>`
-
- <option value="${m.id}">
-
- ${escapeHTML(m.home)} vs ${escapeHTML(m.away)}
-
- </option>`).join("");
+ matches.map(m=>`<option value="${m.id}">${escapeHTML(m.home)} vs ${escapeHTML(m.away)}</option>`).join("");
 
  const settled=matches.filter(m=>m.actual);
 
  const correct=settled.filter(m=>m.actual===m.prediction).length;
 
- const rate=settled.length?correct/settled.length*100:0;
+ const accuracy=settled.length?correct/settled.length*100:0;
 
  $("stats").innerHTML=`
 
@@ -534,23 +499,7 @@ function render(){
 
  <div class="stat">Correct estimates: ${correct}</div>
 
- <div class="stat">Accuracy: ${rate.toFixed(1)}%</div>
-
- <p class="small">Accuracy is based only on results manually recorded.</p>`;
-
-}
-
-function clearHistory(){
-
- if(!confirm("Delete all saved match records?"))return;
-
- matches=[];
-
- save();
-
- render();
-
- $("analysis").innerHTML="";
+ <div class="stat">Accuracy: ${accuracy.toFixed(1)}%</div>`;
 
 }
 
@@ -573,3 +522,4 @@ render();
 </body>
 
 </html>
+ 
