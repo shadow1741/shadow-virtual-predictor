@@ -1,91 +1,394 @@
 
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shadow Virtual Predictor</title>
+
+<title>SHADOW VIRTUAL PREDICTOR</title>
+
 <style>
+
 *{box-sizing:border-box}
+
 body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px;background:#111a2c;border-bottom:1px solid #26334b}
-.brand{font-size:25px;font-weight:bold;color:#42e6a4}
+
+header{padding:22px;background:#111a2c;border-bottom:1px solid #293750}
+
+.brand{font-size:23px;font-weight:bold;color:#42e6a4}
+
 header p{color:#aab6c9;font-size:13px}
-main{max-width:850px;margin:auto;padding:22px}
-h2{font-size:22px}
-.notice{background:#28233b;padding:13px;border-radius:10px;color:#d9caff;font-size:13px;line-height:1.5}
-.panel{background:#141e30;border:1px solid #293750;padding:18px;border-radius:14px;margin:18px 0}
-.match{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #293750}
-.match:last-child{border:0}
-.teams{font-weight:bold;line-height:1.8}
-.tag{font-size:11px;color:#42e6a4;background:#173b35;padding:6px 9px;border-radius:20px}
-button{background:#20c98a;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;color:#06150f;font-size:15px}
-input{width:100%;padding:13px;border-radius:8px;border:1px solid #394862;background:#0c1423;color:white;margin:8px 0 15px}
-label{font-size:13px;color:#b9c5d8}
-footer{text-align:center;padding:25px;color:#8995a9;font-size:12px}
+
+main{max-width:850px;margin:auto;padding:18px}
+
+.panel{background:#141e30;border:1px solid #293750;border-radius:14px;padding:20px;margin-bottom:18px}
+
+h2{font-size:21px}
+
+label{display:block;margin:15px 0 7px;color:#b9c5d8}
+
+input,select{width:100%;padding:13px;background:#090f1c;color:white;border:1px solid #394b68;border-radius:9px;font-size:16px}
+
+button{background:#42e6a4;color:#07150f;border:0;padding:13px 17px;border-radius:9px;font-weight:bold;font-size:15px;margin-top:16px;cursor:pointer}
+
+.secondary{background:#293750;color:white}
+
+.danger{background:#8d3545;color:white}
+
+.result{background:#202b43;padding:16px;border-radius:10px;margin-top:16px}
+
+.big{font-size:25px;font-weight:bold;color:#42e6a4}
+
+.small{color:#aab6c9;font-size:13px}
+
+.record{border-top:1px solid #394b68;padding:14px 0}
+
+footer{text-align:center;color:#8995a9;padding:25px;font-size:12px}
+
 </style>
+
 </head>
+
 <body>
+
 <header>
-  <div class="brand">⚽ SHADOW VIRTUAL PREDICTOR</div>
-  <p>Virtual football analysis platform</p>
+
+<div class="brand">⚽ SHADOW VIRTUAL PREDICTOR</div>
+
+<p>SportyBet Instant Football • Manual Analysis Platform</p>
+
 </header>
+
 <main>
-  <h2>Welcome to Shadow Predictor</h2>
-  <p style="color:#aab6c9">Explore match information and prediction analysis.</p>
 
-  <div class="notice">
-    DEMO VERSION: The matches below are examples, not live fixtures.
-    Predictions are uncertain and are not guaranteed betting results.
-  </div>
+<section class="panel">
 
-  <section class="panel">
-    <h2>Today's demo matches</h2>
-    <div class="match">
-      <div class="teams">Lions FC<br> Tigers FC</div>
-      <span class="tag">DEMO MATCH</span>
-    </div>
-    <div class="match">
-      <div class="teams">Eagles FC<br> Sharks FC</div>
-      <span class="tag">DEMO MATCH</span>
-    </div>
-    <div class="match">
-      <div class="teams">Wolves FC<br> Falcons FC</div>
-      <span class="tag">DEMO MATCH</span>
-    </div>
-  </section>
+<h2>📊 Match analysis</h2>
 
-  <section class="panel">
-    <h2>Match analysis</h2>
-    <p style="color:#aab6c9;font-size:13px">
-      Enter a match to prepare an analysis record.
-    </p>
-    <label for="home">Home team</label>
-    <input id="home" placeholder="Enter home team">
-    <label for="away">Away team</label>
-    <input id="away" placeholder="Enter away team">
-    <button onclick="analyse()">Prepare analysis</button>
-    <div id="result" style="margin-top:18px"></div>
-  </section>
+<p class="small">Enter the match information and decimal odds from your screenshot.</p>
+
+<label>Home team</label>
+
+<input id="home" placeholder="Enter home team">
+
+<label>Away team</label>
+
+<input id="away" placeholder="Enter away team">
+
+<label>Home win odds (1)</label>
+
+<input id="odd1" type="number" min="1.01" step="0.01" placeholder="Example: 2.10">
+
+<label>Draw odds (X)</label>
+
+<input id="oddx" type="number" min="1.01" step="0.01" placeholder="Example: 3.20">
+
+<label>Away win odds (2)</label>
+
+<input id="odd2" type="number" min="1.01" step="0.01" placeholder="Example: 2.80">
+
+<button onclick="analyse()">ANALYSE MATCH</button>
+
+<div id="analysis"></div>
+
+</section>
+
+<section class="panel">
+
+<h2>📝 Record actual result</h2>
+
+<label>Select a match</label>
+
+<select id="matchSelect">
+
+<option value="">Choose a pending match</option>
+
+</select>
+
+<label>Actual result</label>
+
+<select id="actual">
+
+<option value="1">Home win</option>
+
+<option value="X">Draw</option>
+
+<option value="2">Away win</option>
+
+</select>
+
+<button onclick="settle()">SAVE ACTUAL RESULT</button>
+
+<p id="settleMessage" class="small"></p>
+
+</section>
+
+<section class="panel">
+
+<h2>📚 Match history</h2>
+
+<div id="history">No match records yet.</div>
+
+<button class="secondary" onclick="refresh()">REFRESH HISTORY</button>
+
+</section>
+
+<section class="panel">
+
+<h2>📈 Performance statistics</h2>
+
+<div id="stats">No settled matches yet.</div>
+
+</section>
+
 </main>
+
 <footer>
-  SHADOW VIRTUAL PREDICTOR © 2026<br>
-  Predictions are estimates, never guarantees.
+
+SHADOW VIRTUAL PREDICTOR © 2026<br>
+
+Predictions are estimates, never guarantees.<br>
+
+Virtual football outcomes may be random.
+
 </footer>
+
 <script>
-function analyse(){
- const home=document.getElementById('home').value.trim();
- const away=document.getElementById('away').value.trim();
- const result=document.getElementById('result');
- if(!home||!away){
-   result.innerHTML='<p style="color:#ffadad">Enter both team names first.</p>';
-   return;
- }
- result.innerHTML=
- '<div class="notice"><b>Analysis record created</b><br>'+
- home+' vs '+away+
- '<br><br>No verified match data is connected yet. An evidence-based prediction cannot be produced until reliable data is added.</div>';
+
+const KEY="shadow_predictor_v2";
+
+function load(){
+
+ try{return JSON.parse(localStorage.getItem(KEY)||"[]")}
+
+ catch(e){return []}
+
 }
+
+function save(data){
+
+ localStorage.setItem(KEY,JSON.stringify(data));
+
+}
+
+function analyse(){
+
+ const home=document.getElementById("home").value.trim();
+
+ const away=document.getElementById("away").value.trim();
+
+ const a=Number(document.getElementById("odd1").value);
+
+ const x=Number(document.getElementById("oddx").value);
+
+ const b=Number(document.getElementById("odd2").value);
+
+ if(!home||!away||home.toLowerCase()===away.toLowerCase()){
+
+ alert("Enter two different team names.");
+
+ return;
+
+ }
+
+ if(![a,x,b].every(v=>Number.isFinite(v)&&v>1)){
+
+ alert("Enter valid decimal odds greater than 1.");
+
+ return;
+
+ }
+
+ const raw=[1/a,1/x,1/b];
+
+ const total=raw.reduce((s,v)=>s+v,0);
+
+ const probs=raw.map(v=>v/total*100);
+
+ const names=["Home win","Draw","Away win"];
+
+ const labels=["1","X","2"];
+
+ const best=probs.indexOf(Math.max(...probs));
+
+ const record={
+
+ id:Date.now(),
+
+ home,away,odds:[a,x,b],
+
+ probs, prediction:labels[best],
+
+ predictionName:names[best],
+
+ actual:"",
+
+ settled:false,
+
+ date:new Date().toLocaleString()
+
+ };
+
+ const data=load();
+
+ data.unshift(record);
+
+ save(data);
+
+ document.getElementById("analysis").innerHTML=`
+
+ <div class="result">
+
+ <div class="small">ESTIMATED MOST LIKELY OUTCOME</div>
+
+ <div class="big">${names[best]}</div>
+
+ <p>${home} vs ${away}</p>
+
+ <p>Home: ${probs[0].toFixed(1)}%</p>
+
+ <p>Draw: ${probs[1].toFixed(1)}%</p>
+
+ <p>Away: ${probs[2].toFixed(1)}%</p>
+
+ <p class="small">Calculated from the odds entered, normalized to 100%. This is not a verified prediction of the virtual match.</p>
+
+ </div>`;
+
+ refresh();
+
+}
+
+function settle(){
+
+ const id=Number(document.getElementById("matchSelect").value);
+
+ if(!id){alert("Select a match first.");return;}
+
+ const data=load();
+
+ const record=data.find(r=>r.id===id);
+
+ if(!record||record.settled){
+
+ alert("This match has already been settled.");
+
+ return;
+
+ }
+
+ record.actual=document.getElementById("actual").value;
+
+ record.settled=true;
+
+ save(data);
+
+ document.getElementById("settleMessage").textContent=
+
+ "Actual result saved successfully.";
+
+ refresh();
+
+}
+
+function refresh(){
+
+ const data=load();
+
+ const history=document.getElementById("history");
+
+ const select=document.getElementById("matchSelect");
+
+ select.innerHTML='<option value="">Choose a pending match</option>';
+
+ const pending=data.filter(r=>!r.settled);
+
+ pending.forEach(r=>{
+
+ const option=document.createElement("option");
+
+ option.value=r.id;
+
+ option.textContent=r.home+" vs "+r.away;
+
+ select.appendChild(option);
+
+ });
+
+ if(!data.length){
+
+ history.textContent="No match records yet.";
+
+ }else{
+
+ history.innerHTML="";
+
+ data.forEach(r=>{
+
+ const div=document.createElement("div");
+
+ div.className="record";
+
+ const status=r.settled
+
+ ? "Actual: "+({1:"Home win",X:"Draw",2:"Away win"}[r.actual])
+
+ : "Pending result";
+
+ const correct=r.settled
+
+ ? (r.actual===r.prediction?"✓ Prediction matched":"✗ Prediction did not match")
+
+ : "Awaiting actual result";
+
+ div.innerHTML=`
+
+ <strong></strong>
+
+ <p class="small"></p>
+
+ <p class="small"></p>`;
+
+ div.children[0].textContent=r.home+" vs "+r.away;
+
+ div.children[1].textContent="Estimated: "+r.predictionName+" | "+status;
+
+ div.children[2].textContent=correct;
+
+ history.appendChild(div);
+
+ });
+
+ }
+
+ const settled=data.filter(r=>r.settled);
+
+ const correct=settled.filter(r=>r.actual===r.prediction).length;
+
+ const accuracy=settled.length?correct/settled.length*100:0;
+
+ document.getElementById("stats").textContent=
+
+ settled.length
+
+ ? "Settled matches: "+settled.length+
+
+ " | Matched predictions: "+correct+
+
+ " | Match rate: "+accuracy.toFixed(1)+"%"
+
+ : "No settled matches yet.";
+
+}
+
+refresh();
+
 </script>
+
 </body>
+
 </html>
