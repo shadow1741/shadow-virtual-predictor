@@ -205,9 +205,17 @@ async function readScreenshot(){
  const result=await worker.recognize(selectedFile);
  const text=result.data.text;
 
- $("ocrText").value=text;
- candidates=extractMatches(text);
+$("ocrText").value=text;
 
+const imageWidth=$("preview").naturalWidth || 1;
+const imageHeight=$("preview").naturalHeight || 1;
+
+candidates=extractMatches(
+ text,
+ result.data.words || [],
+ imageWidth,
+ imageHeight
+);
  showCandidates();
 
  $("progress").textContent=
@@ -225,46 +233,87 @@ async function readScreenshot(){
 
 // Extract three consecutive decimal odds from OCR lines.
 // Team identification is deliberately left editable.
-function extractMatches(text){
- const lines=text.split(/\r?\n/)
- .map(s=>s.trim())
- .filter(Boolean);
 
- const oddsPattern=/(?<![\d.])(\d{1,2}[.,]\d{1,2})(?!\d)/g;
- const rows=[];
- let pending=[];
- let lastTeamLines=[];
+function extractMatches(text, words = [], imageWidth = 0, imageHeight = 0) {
+  const rows = [];
 
- for(let i=0;i<lines.length;i++){
- const line=lines[i];
- const found=[...line.matchAll(oddsPattern)]
- .map(m=>Number(m[1].replace(",",".")))
- .filter(n=>n>1&&n<100);
+  // Read OCR words and their screen positions
+  const validWords = words
+    .filter(w => w.text && w.bbox)
+    .map(w => ({
+      text: String(w.text).trim(),
+      x: w.bbox.x0,
+      y: (w.bbox.y0 + w.bbox.y1) / 2
+    }))
+    .sort((a, b) => a.y - b.y);
 
- if(found.length){
- pending.push(...found);
+  // Group words appearing on the same horizontal row
+  const groups = [];
 
- if(pending.length>=3){
- for(let j=0;j+2<pending.length;j+=3){
- const group=pending.slice(j,j+3);
- rows.push({
- home:"",
- away:"",
- odds:group
- });
- }
- pending=pending.slice(Math.floor(pending.length/3)*3);
- }
- }else if(!/^\d/.test(line)){
- lastTeamLines.push(line);
- if(lastTeamLines.length>8)lastTeamLines.shift();
- }
- }
+  validWords.forEach(word => {
+    let group = groups.find(g => Math.abs(g.y - word.y) < 25);
 
- // A team name is not reliably identifiable from odds alone.
- // Keep names blank rather than inventing team identities.
- return rows.slice(0,10);
+    if (!group) {
+      group = { y: word.y, words: [] };
+      groups.push(group);
+    }
+
+    group.words.push(word);
+  });
+
+  groups.forEach(group => {
+    group.words.sort((a, b) => a.x - b.x);
+
+    const line = group.words.map(w => w.text).join(" ");
+
+    const odds = [...line.matchAll(
+      /(?<![\d.])(\d{1,2}[.,]\d{1,2})(?!\d)/g
+    )]
+    .map(m => Number(m[1].replace(",", ".")))
+    .filter(n => n > 1 && n < 100);
+
+    if (odds.length < 3) return;
+
+    const home = "";
+    const away = "";
+
+    for (let i = 0; i + 2 < odds.length; i += 3) {
+      rows.push({
+        home,
+        away,
+        odds: odds.slice(i, i + 3)
+      });
+    }
+  });
+
+  // Fallback to text extraction if positioned OCR is unavailable
+  if (!rows.length) {
+    const lines = text.split(/\r?\n/);
+
+    lines.forEach(line => {
+      const odds = [...line.matchAll(
+        /(?<![\d.])(\d{1,2}[.,]\d{1,2})(?!\d)/g
+      )]
+      .map(m => Number(m[1].replace(",", ".")))
+      .filter(n => n > 1 && n < 100);
+
+      if (odds.length >= 3) {
+        for (let i = 0; i + 2 < odds.length; i += 3) {
+          rows.push({
+            home: "",
+            away: "",
+            odds: odds.slice(i, i + 3)
+          });
+        }
+      }
+    });
+  }
+
+  return rows.slice(0, 10);
 }
+
+
+ 
 
 function showCandidates(){
  const container=$("candidates");
@@ -449,4 +498,4 @@ function clearHistory(){
 render();
 </script>
 </body>
-</html> 
+</html>
