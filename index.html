@@ -1,221 +1,299 @@
 
-/* =================================
-   SHADOW VIRTUAL PREDICTION ENGINE
-================================= */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHADOW VIRTUAL PREDICTOR</title>
 
-let shadowMatches = JSON.parse(
- localStorage.getItem("shadowMatches") || "[]"
-);
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
-function loadHistoricalData(){
-
- const input = document.getElementById("historicalData");
-
- try {
-  const data = JSON.parse(input.value);
-
-  if(!Array.isArray(data) || data.length < 20){
-   throw new Error("At least 20 verified matches are required.");
-  }
-
-  for(const m of data){
-   if(
-    !m.home || !m.away ||
-    m.home === m.away ||
-    !Number.isInteger(m.homeGoals) ||
-    !Number.isInteger(m.awayGoals) ||
-    m.homeGoals < 0 || m.awayGoals < 0 ||
-    m.homeGoals > 20 || m.awayGoals > 20
-   ){
-    throw new Error("Invalid match data. Check the team names and scores.");
-   }
-  }
-
-  shadowMatches = data;
-
-  localStorage.setItem(
-   "shadowMatches",
-   JSON.stringify(data)
-  );
-
-  document.getElementById("dataStatus").textContent =
-   data.length + " verified historical matches loaded.";
-
- } catch(error){
-
-  document.getElementById("dataStatus").textContent =
-   "ERROR: " + error.message;
-
- }
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;
+ background:#080d18;color:white;
+ font-family:Arial,sans-serif;
 }
-
-
-// Calculate average goals
-function average(values){
- return values.length
-  ? values.reduce((a,b)=>a+b,0)/values.length
-  : 0;
+.container{max-width:750px;margin:auto}
+header{text-align:center;padding:25px 5px}
+h1{color:#38d9ff;font-size:27px}
+.subtitle{color:#aaa}
+.card{
+ background:#141e30;
+ padding:18px;margin:15px 0;
+ border-radius:14px;
+ border:1px solid #263b55;
 }
-
-
-// Poisson probability
-function poisson(lambda, goals){
-
- let factorial=1;
-
- for(let i=2;i<=goals;i++){
-  factorial*=i;
- }
-
- return Math.exp(-lambda) *
- Math.pow(lambda,goals) / factorial;
+button{
+ width:100%;padding:14px;
+ margin-top:12px;border:0;
+ border-radius:9px;
+ background:#08bce9;color:#00111b;
+ font-weight:bold;font-size:15px;
+ cursor:pointer;
 }
-
-
-// Analyse a match
-function predictMatch(home,away){
-
- const games=shadowMatches;
-
- if(games.length<20){
-  return {
-   error:"Insufficient historical data. Load at least 20 matches."
-  };
- }
-
- const homeGames=games.filter(m=>m.home===home);
- const awayGames=games.filter(m=>m.away===away);
-
- if(homeGames.length<5 || awayGames.length<5){
-  return {
-   error:"Insufficient team history. Each team needs at least 5 matches in its respective home or away role."
-  };
- }
-
- const leagueHome=average(games.map(m=>m.homeGoals));
- const leagueAway=average(games.map(m=>m.awayGoals));
-
- const smoothing=5;
-
- function smoothAverage(values,base){
-  return (
-   values.reduce((a,b)=>a+b,0) +
-   smoothing*base
-  )/(values.length+smoothing);
- }
-
- const homeScored=smoothAverage(
-  homeGames.map(m=>m.homeGoals),leagueHome
- );
-
- const homeConceded=smoothAverage(
-  homeGames.map(m=>m.awayGoals),leagueAway
- );
-
- const awayScored=smoothAverage(
-  awayGames.map(m=>m.awayGoals),leagueAway
- );
-
- const awayConceded=smoothAverage(
-  awayGames.map(m=>m.homeGoals),leagueHome
- );
-
- const expectedHome=Math.max(
-  0.1,(homeScored+awayConceded)/2
- );
-
- const expectedAway=Math.max(
-  0.1,(awayScored+homeConceded)/2
- );
-
- let homeWin=0;
- let draw=0;
- let awayWin=0;
-
- for(let h=0;h<=10;h++){
-  for(let a=0;a<=10;a++){
-
-   const probability=
-    poisson(expectedHome,h) *
-    poisson(expectedAway,a);
-
-   if(h>a) homeWin+=probability;
-   else if(h===a) draw+=probability;
-   else awayWin+=probability;
-
-  }
- }
-
- const total=homeWin+draw+awayWin;
-
- const probabilities=[
-  homeWin/total*100,
-  draw/total*100,
-  awayWin/total*100
- ];
-
- const labels=["HOME WIN","DRAW","AWAY WIN"];
-
- const best=probabilities.indexOf(
-  Math.max(...probabilities)
- );
-
- return {
-  home,
-  away,
-  expectedHome:Number(expectedHome.toFixed(2)),
-  expectedAway:Number(expectedAway.toFixed(2)),
-  homeWin:Number(probabilities[0].toFixed(1)),
-  draw:Number(probabilities[1].toFixed(1)),
-  awayWin:Number(probabilities[2].toFixed(1)),
-  prediction:labels[best],
-  sample:games.length,
-  teamSamples:{
-   home:homeGames.length,
-   away:awayGames.length
-  }
- };
+button:disabled{opacity:.5}
+input,textarea{
+ width:100%;padding:13px;
+ margin-top:10px;
+ background:#091321;color:white;
+ border:1px solid #38506c;
+ border-radius:8px;
 }
+textarea{min-height:130px}
+.result{
+ padding:14px;margin-top:12px;
+ background:#0b1626;border-radius:10px;
+ border-left:4px solid #08bce9;
+}
+.small{color:#a9b8ca;font-size:13px}
+.good{color:#42e6a4}
+.warning{color:#ffbd59}
+img{max-width:100%;margin-top:12px;border-radius:10px}
+</style>
+</head>
 
+<body>
+<div class="container">
 
-// Display prediction
-function displayShadowPrediction(home,away){
+<header>
+<h1>🌑 SHADOW VIRTUAL PREDICTOR</h1>
+<p class="subtitle">SportyBet Instant Football Analysis System</p>
+<p class="good">Screenshot OCR • Evidence Analysis • Prediction Tracking</p>
+</header>
 
- const result=predictMatch(home,away);
+<div class="card">
+<h3>📸 Upload Match Screenshot</h3>
+<input type="file" id="imageInput" accept="image/*">
+<img id="preview" style="display:none">
 
- const output=document.getElementById("results");
+<button id="readBtn" onclick="readScreenshot()">
+READ SCREENSHOT
+</button>
 
- if(result.error){
-  output.textContent=result.error;
+<p id="status" class="small">Waiting for screenshot...</p>
+</div>
+
+<div class="card">
+<h3>📝 Extracted Screenshot Information</h3>
+<p class="small">Check and correct the recognized text before analysis.</p>
+<textarea id="ocrText" placeholder="Recognized match information will appear here..."></textarea>
+<button onclick="analyseMatches()">ANALYSE MATCHES</button>
+</div>
+
+<div class="card">
+<h3>📊 Prediction Results</h3>
+<div id="results">
+<p class="small">No analysis available yet.</p>
+</div>
+</div>
+
+<div class="card">
+<h3>📚 Prediction History</h3>
+<div id="history"></div>
+<button onclick="clearHistory()">CLEAR HISTORY</button>
+</div>
+
+<p class="small" style="text-align:center">
+SHADOW VIRTUAL PREDICTOR © 2026<br>
+Predictions are estimates, not guaranteed outcomes.
+</p>
+
+</div>
+
+<script>
+const imageInput=document.getElementById("imageInput");
+const preview=document.getElementById("preview");
+const statusText=document.getElementById("status");
+const ocrText=document.getElementById("ocrText");
+const readBtn=document.getElementById("readBtn");
+
+imageInput.addEventListener("change",()=>{
+ const file=imageInput.files[0];
+ if(!file)return;
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
+ statusText.textContent="Screenshot ready.";
+});
+
+async function readScreenshot(){
+ const file=imageInput.files[0];
+
+ if(!file){
+  alert("Please upload a screenshot first.");
   return;
  }
 
- const div=document.createElement("div");
- div.className="result";
+ if(!window.Tesseract){
+  statusText.textContent="OCR library unavailable. Check your internet connection.";
+  return;
+ }
 
- div.innerHTML=`
-  <h3>${escapeHTML(result.home)} VS ${escapeHTML(result.away)}</h3>
+ readBtn.disabled=true;
+ statusText.textContent="Reading screenshot... Please wait.";
 
-  <p>Expected score:
-  <b>${result.expectedHome} - ${result.expectedAway}</b></p>
+ try{
+  const worker=await Tesseract.createWorker("eng");
+  const result=await worker.recognize(file);
+  await worker.terminate();
 
-  <p>Home Win: ${result.homeWin}%</p>
-  <p>Draw: ${result.draw}%</p>
-  <p>Away Win: ${result.awayWin}%</p>
-
-  <h3 class="good">Model estimate: ${result.prediction}</h3>
-
-  <p class="small">
-   Historical matches: ${result.sample}<br>
-   Home team sample: ${result.teamSamples.home}<br>
-   Away team sample: ${result.teamSamples.away}
-  </p>
-
-  <p class="warning">
-   Experimental statistical model. Not a verified or guaranteed forecast.
-  </p>
- `;
-
- output.replaceChildren(div);
-
+  ocrText.value=result.data.text;
+  statusText.textContent="Screenshot reading complete. Check the extracted text.";
+ }catch(error){
+  statusText.textContent="Could not read screenshot. Try another image.";
+  console.error(error);
+ }finally{
+  readBtn.disabled=false;
+ }
 }
+
+function analyseMatches(){
+ const text=ocrText.value.trim();
+
+ if(!text){
+  alert("Read or enter match information first.");
+  return;
+ }
+
+ const lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+ const matches=[];
+
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+
+  const match=line.match(
+   /^(.{2,45}?)\s+(?:vs?\.?|v)\s+(.{2,45}?)(?=\s+\d+(?:\.\d+)?(?:\s|$)|$)/i
+  );
+
+  if(!match)continue;
+
+  const teams=[
+   match[1].trim(),
+   match[2].trim()
+  ];
+
+  const odds=line.match(/\b\d{1,3}(?:\.\d{1,3})?\b/g)
+   ||[];
+
+  const validOdds=odds.map(Number).filter(
+   x=>x>1 && x<=100
+  );
+
+  if(matches.some(m=>
+   m.home===teams[0] && m.away===teams[1]
+  ))continue;
+
+  matches.push({
+   home:teams[0],
+   away:teams[1],
+   odds:validOdds.slice(-3)
+  });
+ }
+
+ const output=document.getElementById("results");
+ output.innerHTML="";
+
+ if(matches.length===0){
+  output.innerHTML=`
+   <div class="result">
+   <p class="warning">No verified match pair found.</p>
+   <p class="small">Check the OCR text. Make sure team names are separated by VS.</p>
+   </div>`;
+  return;
+ }
+
+ matches.forEach((m,index)=>{
+  const div=document.createElement("div");
+  div.className="result";
+
+  let analysis="";
+
+  if(m.odds.length===3){
+   const inverse=m.odds.map(x=>1/x);
+   const total=inverse.reduce((a,b)=>a+b,0);
+   const probabilities=inverse.map(x=>x/total*100);
+
+   const labels=["Home Win","Draw","Away Win"];
+   const highest=probabilities.indexOf(Math.max(...probabilities));
+
+   analysis=`
+   <p><b>Market estimates:</b></p>
+   ${labels.map((label,i)=>`
+    <p>${label}: ${probabilities[i].toFixed(1)}%</p>
+   `).join("")}
+   <p class="good">Highest implied probability: ${labels[highest]}</p>
+   <p class="small">Odds: ${m.odds.join(" / ")}</p>
+   <p class="small">These are normalized market probabilities, not independently verified forecasts.</p>
+   `;
+  }else{
+   analysis=`
+   <p class="warning">Insufficient odds data.</p>
+   <p class="small">No reliable 1X2 probability can be calculated from this match row.</p>
+   `;
+  }
+
+  div.innerHTML=`
+   <h3>Match ${index+1}</h3>
+   <p>${escapeHTML(m.home)} VS ${escapeHTML(m.away)}</p>
+   ${analysis}
+  `;
+
+  output.appendChild(div);
+
+  saveHistory({
+   home:m.home,
+   away:m.away,
+   odds:m.odds,
+   date:new Date().toLocaleString()
+  });
+ });
+
+ showHistory();
+}
+
+function escapeHTML(str){
+ return str.replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
+}
+
+function saveHistory(item){
+ let history=JSON.parse(
+  localStorage.getItem("shadowHistory")||"[]"
+ );
+ history.unshift(item);
+ history=history.slice(0,100);
+ localStorage.setItem("shadowHistory",JSON.stringify(history));
+}
+
+function showHistory(){
+ const history=JSON.parse(
+  localStorage.getItem("shadowHistory")||"[]"
+ );
+
+ document.getElementById("history").innerHTML=
+ history.length?history.map(x=>`
+ <div class="result">
+ <b>${escapeHTML(x.home)} VS ${escapeHTML(x.away)}</b>
+ <p class="small">${escapeHTML(x.date)}</p>
+ <p class="small">Odds: ${x.odds.join(" / ")||"Not available"}</p>
+ </div>
+ `).join(""):"<p class='small'>No saved predictions yet.</p>";
+}
+
+function clearHistory(){
+ if(confirm("Delete all saved prediction history?")){
+  localStorage.removeItem("shadowHistory");
+  showHistory();
+ }
+}
+
+showHistory();
+</script>
+</body>
+</html>
