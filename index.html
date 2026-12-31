@@ -206,9 +206,17 @@ async function readScreenshot(){
  const result=await worker.recognize(selectedFile);
  const text=result.data.text;
 
- $("ocrText").value=text;
- candidates=extractMatches(text);
+$("ocrText").value=text;
 
+const imageWidth=$("preview").naturalWidth || 1;
+const imageHeight=$("preview").naturalHeight || 1;
+
+candidates=extractMatches(
+ text,
+ result.data.words || [],
+ imageWidth,
+ imageHeight
+);
  showCandidates();
 
  $("progress").textContent=
@@ -226,10 +234,85 @@ async function readScreenshot(){
 
 // Extract three consecutive decimal odds from OCR lines.
 // Team identification is deliberately left editable.
-function extractMatches(text){
- const lines=text.split(/\r?\n/)
- .map(s=>s.trim())
- .filter(Boolean);
+
+function extractMatches(text, words = [], imageWidth = 0, imageHeight = 0) {
+  const rows = [];
+
+  // Read OCR words and their screen positions
+  const validWords = words
+    .filter(w => w.text && w.bbox)
+    .map(w => ({
+      text: String(w.text).trim(),
+      x: w.bbox.x0,
+      y: (w.bbox.y0 + w.bbox.y1) / 2
+    }))
+    .sort((a, b) => a.y - b.y);
+
+  // Group words appearing on the same horizontal row
+  const groups = [];
+
+  validWords.forEach(word => {
+    let group = groups.find(g => Math.abs(g.y - word.y) < 25);
+
+    if (!group) {
+      group = { y: word.y, words: [] };
+      groups.push(group);
+    }
+
+    group.words.push(word);
+  });
+
+  groups.forEach(group => {
+    group.words.sort((a, b) => a.x - b.x);
+
+    const line = group.words.map(w => w.text).join(" ");
+
+    const odds = [...line.matchAll(
+      /(?<![\d.])(\d{1,2}[.,]\d{1,2})(?!\d)/g
+    )]
+    .map(m => Number(m[1].replace(",", ".")))
+    .filter(n => n > 1 && n < 100);
+
+    if (odds.length < 3) return;
+
+    const home = "";
+    const away = "";
+
+    for (let i = 0; i + 2 < odds.length; i += 3) {
+      rows.push({
+        home,
+        away,
+        odds: odds.slice(i, i + 3)
+      });
+    }
+  });
+
+  // Fallback to text extraction if positioned OCR is unavailable
+  if (!rows.length) {
+    const lines = text.split(/\r?\n/);
+
+    lines.forEach(line => {
+      const odds = [...line.matchAll(
+        /(?<![\d.])(\d{1,2}[.,]\d{1,2})(?!\d)/g
+      )]
+      .map(m => Number(m[1].replace(",", ".")))
+      .filter(n => n > 1 && n < 100);
+
+      if (odds.length >= 3) {
+        for (let i = 0; i + 2 < odds.length; i += 3) {
+          rows.push({
+            home: "",
+            away: "",
+            odds: odds.slice(i, i + 3)
+          });
+        }
+      }
+    });
+  }
+
+  return rows.slice(0, 10);
+}
+
 
  const oddsPattern=/(?<![\d.])(\d{1,2}[.,]\d{1,2})(?!\d)/g;
  const rows=[];
