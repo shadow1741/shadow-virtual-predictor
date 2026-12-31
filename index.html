@@ -3,500 +3,297 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SHADOW VIRTUAL PREDICTOR 4.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHADOW VIRTUAL PREDICTOR</title>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif}
-header{padding:22px;background:#111a2c;border-bottom:1px solid #26334b}
-.brand{font-size:23px;font-weight:bold;color:#42e6a4}
-header p,.small{color:#aab6c9;font-size:13px}
-main{max-width:850px;margin:auto;padding:18px}
-.panel{background:#141e30;border:1px solid #293750;border-radius:17px;padding:20px;margin-bottom:20px}
-h2{font-size:20px}
-label{display:block;margin:12px 0 7px;color:#b9c5d8;font-size:14px}
-input,select,textarea{width:100%;padding:13px;background:#090f20;color:white;border:1px solid #394b68;border-radius:9px;font-size:15px}
-button{background:#42e6a4;color:#071b17;border:0;padding:13px 16px;border-radius:9px;font-weight:bold;margin-top:12px;cursor:pointer}
+body{
+ margin:0;padding:18px;
+ background:#080d18;color:white;
+ font-family:Arial,sans-serif;
+}
+.container{max-width:750px;margin:auto}
+header{text-align:center;padding:25px 5px}
+h1{color:#38d9ff;font-size:27px}
+.subtitle{color:#aaa}
+.card{
+ background:#141e30;
+ padding:18px;margin:15px 0;
+ border-radius:14px;
+ border:1px solid #263b55;
+}
+button{
+ width:100%;padding:14px;
+ margin-top:12px;border:0;
+ border-radius:9px;
+ background:#08bce9;color:#00111b;
+ font-weight:bold;font-size:15px;
+ cursor:pointer;
+}
 button:disabled{opacity:.5}
-.secondary{background:#293750;color:white}
-.danger{background:#873747;color:white}
-.notice{background:#282f43;padding:13px;border-radius:10px;font-size:13px;line-height:1.6;color:#d9cfe8}
-#preview{width:100%;max-height:350px;object-fit:contain;margin-top:15px;display:none;border-radius:10px}
-#progress{color:#42e6a4;margin-top:12px;font-size:13px}
-.candidate{background:#202b43;border:1px solid #394b68;padding:15px;border-radius:12px;margin:14px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.odds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.result{background:#202b43;padding:18px;border-radius:12px;margin-top:15px}
-.winner{font-size:25px;color:#42e6a4;font-weight:bold}
-.stat{margin:12px 0}
-.history-item{border-top:1px solid #394b68;padding:14px 0}
-footer{text-align:center;color:#8995a9;padding:25px;font-size:12px}
-@media(max-width:420px){.grid{grid-template-columns:1fr}}
+input,textarea{
+ width:100%;padding:13px;
+ margin-top:10px;
+ background:#091321;color:white;
+ border:1px solid #38506c;
+ border-radius:8px;
+}
+textarea{min-height:130px}
+.result{
+ padding:14px;margin-top:12px;
+ background:#0b1626;border-radius:10px;
+ border-left:4px solid #08bce9;
+}
+.small{color:#a9b8ca;font-size:13px}
+.good{color:#42e6a4}
+.warning{color:#ffbd59}
+img{max-width:100%;margin-top:12px;border-radius:10px}
 </style>
 </head>
+
 <body>
+<div class="container">
 
 <header>
-<div class="brand">⚡ SHADOW VIRTUAL PREDICTOR</div>
-<p>VERSION 4.0 • MULTI-MATCH SPORTYBET OCR</p>
+<h1>🌑 SHADOW VIRTUAL PREDICTOR</h1>
+<p class="subtitle">SportyBet Instant Football Analysis System</p>
+<p class="good">Screenshot OCR • Evidence Analysis • Prediction Tracking</p>
 </header>
 
-<main>
+<div class="card">
+<h3>📸 Upload Match Screenshot</h3>
+<input type="file" id="imageInput" accept="image/*">
+<img id="preview" style="display:none">
 
-<section class="panel">
-<h2>📸 Upload SportyBet Screenshot</h2>
-<p class="small">Upload one screenshot containing up to 10 visible matches.</p>
-
-<input type="file" id="screenshot" accept="image/*">
-<img id="preview" alt="Screenshot preview">
-
-<button id="readBtn" onclick="readScreenshot()" disabled>
-READ ALL MATCHES
+<button id="readBtn" onclick="readScreenshot()">
+READ SCREENSHOT
 </button>
 
-<div id="progress"></div>
-
-<label>Recognised screenshot text</label>
-<textarea id="ocrText" rows="7" placeholder="OCR text will appear here..."></textarea>
-
-<div class="notice">
-OCR is an experimental reader. It may confuse team names, odds or match boundaries. Always compare every candidate against your original screenshot.
+<p id="status" class="small">Waiting for screenshot...</p>
 </div>
-</section>
 
-<section class="panel">
-<h2>🔍 Extracted Matches</h2>
-<p class="small">Check and correct each match before analysing it.</p>
-<div id="candidates">No matches extracted yet.</div>
-</section>
-
-<section class="panel">
-<h2>📊 Manual Match Analysis</h2>
-
-<label>Home team</label>
-<input id="home" placeholder="Home team">
-
-<label>Away team</label>
-<input id="away" placeholder="Away team">
-
-<div class="odds">
-<div>
-<label>Home (1)</label>
-<input id="oddHome" type="number" step="0.01" placeholder="2.10">
+<div class="card">
+<h3>📝 Extracted Screenshot Information</h3>
+<p class="small">Check and correct the recognized text before analysis.</p>
+<textarea id="ocrText" placeholder="Recognized match information will appear here..."></textarea>
+<button onclick="analyseMatches()">ANALYSE MATCHES</button>
 </div>
-<div>
-<label>Draw (X)</label>
-<input id="oddDraw" type="number" step="0.01" placeholder="3.20">
-</div>
-<div>
-<label>Away (2)</label>
-<input id="oddAway" type="number" step="0.01" placeholder="2.80">
+
+<div class="card">
+<h3>📊 Prediction Results</h3>
+<div id="results">
+<p class="small">No analysis available yet.</p>
 </div>
 </div>
 
-<button onclick="analyse()">ANALYSE MATCH</button>
-<div id="analysis"></div>
-</section>
-
-<section class="panel">
-<h2>📝 Record Actual Result</h2>
-
-<label>Select match</label>
-<select id="matchSelect">
-<option value="">Select a match</option>
-</select>
-
-<label>Actual result</label>
-<select id="actual">
-<option value="Home win">Home win</option>
-<option value="Draw">Draw</option>
-<option value="Away win">Away win</option>
-</select>
-
-<button onclick="saveResult()">SAVE ACTUAL RESULT</button>
-</section>
-
-<section class="panel">
-<h2>📚 Match History</h2>
+<div class="card">
+<h3>📚 Prediction History</h3>
 <div id="history"></div>
-<button class="secondary" onclick="render()">REFRESH HISTORY</button>
-<button class="danger" onclick="clearHistory()">CLEAR HISTORY</button>
-</section>
+<button onclick="clearHistory()">CLEAR HISTORY</button>
+</div>
 
-<section class="panel">
-<h2>📈 Performance Statistics</h2>
-<div id="stats"></div>
-</section>
-
-</main>
-
-<footer>
+<p class="small" style="text-align:center">
 SHADOW VIRTUAL PREDICTOR © 2026<br>
-Odds-based estimates only. No guaranteed outcomes.
-</footer>
+Predictions are estimates, not guaranteed outcomes.
+</p>
+
+</div>
 
 <script>
-const $=id=>document.getElementById(id);
-const KEY="shadowMatches";
+const imageInput=document.getElementById("imageInput");
+const preview=document.getElementById("preview");
+const statusText=document.getElementById("status");
+const ocrText=document.getElementById("ocrText");
+const readBtn=document.getElementById("readBtn");
 
-let matches=[];
-let selectedFile=null;
-let candidates=[];
-
-try{
- matches=JSON.parse(localStorage.getItem(KEY)||"[]");
- if(!Array.isArray(matches))matches=[];
-}catch(e){matches=[];}
-
-function persist(){
- localStorage.setItem(KEY,JSON.stringify(matches));
-}
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- })[c]);
-}
-
-$("screenshot").addEventListener("change",function(){
- const file=this.files[0];
+imageInput.addEventListener("change",()=>{
+ const file=imageInput.files[0];
  if(!file)return;
-
- if(!file.type.startsWith("image/")||file.size>8*1024*1024){
- alert("Choose an image smaller than 8MB.");
- this.value="";
- return;
- }
-
- selectedFile=file;
- $("preview").src=URL.createObjectURL(file);
- $("preview").style.display="block";
- $("readBtn").disabled=false;
- $("progress").textContent="Screenshot ready.";
- $("ocrText").value="";
- $("candidates").textContent="Ready to read screenshot.";
- candidates=[];
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
+ statusText.textContent="Screenshot ready.";
 });
 
 async function readScreenshot(){
- if(!selectedFile)return;
+ const file=imageInput.files[0];
+
+ if(!file){
+  alert("Please upload a screenshot first.");
+  return;
+ }
 
  if(!window.Tesseract){
- alert("OCR library failed to load. Check your internet connection.");
- return;
+  statusText.textContent="OCR library unavailable. Check your internet connection.";
+  return;
  }
 
- $("readBtn").disabled=true;
- $("progress").textContent="Starting OCR...";
-
- let worker;
+ readBtn.disabled=true;
+ statusText.textContent="Reading screenshot... Please wait.";
 
  try{
- worker=await Tesseract.createWorker("eng",1,{
- logger:m=>{
- if(m.status==="recognizing text"){
- $("progress").textContent=
- "Reading screenshot: "+Math.round(m.progress*100)+"%";
- }
- }
- });
+  const worker=await Tesseract.createWorker("eng");
+  const result=await worker.recognize(file);
+  await worker.terminate();
 
- const result=await worker.recognize(selectedFile);
- const text=result.data.text;
-
-$("ocrText").value=text;
-
-const imageWidth=$("preview").naturalWidth || 1;
-const imageHeight=$("preview").naturalHeight || 1;
-
-candidates=extractMatches(
- text,
- result.data.words || [],
- imageWidth,
- imageHeight
-);
- showCandidates();
-
- $("progress").textContent=
- "Reading complete. "+candidates.length+
- " possible match rows found. Check them carefully.";
-
- }catch(e){
- console.error(e);
- $("progress").textContent="OCR failed. Try another screenshot.";
+  ocrText.value=result.data.text;
+  statusText.textContent="Screenshot reading complete. Check the extracted text.";
+ }catch(error){
+  statusText.textContent="Could not read screenshot. Try another image.";
+  console.error(error);
  }finally{
- if(worker)await worker.terminate();
- $("readBtn").disabled=false;
+  readBtn.disabled=false;
  }
 }
 
-// Extract three consecutive decimal odds from OCR lines.
-// Team identification is deliberately left editable.
+function analyseMatches(){
+ const text=ocrText.value.trim();
 
-function extractMatches(text, words = [], imageWidth = 0, imageHeight = 0) {
-  const rows = [];
+ if(!text){
+  alert("Read or enter match information first.");
+  return;
+ }
 
-  // Read OCR words and their screen positions
-  const validWords = words
-    .filter(w => w.text && w.bbox)
-    .map(w => ({
-      text: String(w.text).trim(),
-      x: w.bbox.x0,
-      y: (w.bbox.y0 + w.bbox.y1) / 2
-    }))
-    .sort((a, b) => a.y - b.y);
+ const lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+ const matches=[];
 
-  // Group words appearing on the same horizontal row
-  const groups = [];
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
 
-  validWords.forEach(word => {
-    let group = groups.find(g => Math.abs(g.y - word.y) < 25);
+  const match=line.match(
+   /^(.{2,45}?)\s+(?:vs?\.?|v)\s+(.{2,45}?)(?=\s+\d+(?:\.\d+)?(?:\s|$)|$)/i
+  );
 
-    if (!group) {
-      group = { y: word.y, words: [] };
-      groups.push(group);
-    }
+  if(!match)continue;
 
-    group.words.push(word);
+  const teams=[
+   match[1].trim(),
+   match[2].trim()
+  ];
+
+  const odds=line.match(/\b\d{1,3}(?:\.\d{1,3})?\b/g)
+   ||[];
+
+  const validOdds=odds.map(Number).filter(
+   x=>x>1 && x<=100
+  );
+
+  if(matches.some(m=>
+   m.home===teams[0] && m.away===teams[1]
+  ))continue;
+
+  matches.push({
+   home:teams[0],
+   away:teams[1],
+   odds:validOdds.slice(-3)
   });
+ }
 
-  groups.forEach(group => {
-    group.words.sort((a, b) => a.x - b.x);
+ const output=document.getElementById("results");
+ output.innerHTML="";
 
-    const line = group.words.map(w => w.text).join(" ");
+ if(matches.length===0){
+  output.innerHTML=`
+   <div class="result">
+   <p class="warning">No verified match pair found.</p>
+   <p class="small">Check the OCR text. Make sure team names are separated by VS.</p>
+   </div>`;
+  return;
+ }
 
-    const odds = [...line.matchAll(
-      /(?<![\d.])(\d{1,2}[.,]\d{1,2})(?!\d)/g
-    )]
-    .map(m => Number(m[1].replace(",", ".")))
-    .filter(n => n > 1 && n < 100);
+ matches.forEach((m,index)=>{
+  const div=document.createElement("div");
+  div.className="result";
 
-    if (odds.length < 3) return;
+  let analysis="";
 
-    const home = "";
-    const away = "";
+  if(m.odds.length===3){
+   const inverse=m.odds.map(x=>1/x);
+   const total=inverse.reduce((a,b)=>a+b,0);
+   const probabilities=inverse.map(x=>x/total*100);
 
-    for (let i = 0; i + 2 < odds.length; i += 3) {
-      rows.push({
-        home,
-        away,
-        odds: odds.slice(i, i + 3)
-      });
-    }
-  });
+   const labels=["Home Win","Draw","Away Win"];
+   const highest=probabilities.indexOf(Math.max(...probabilities));
 
-  // Fallback to text extraction if positioned OCR is unavailable
-  if (!rows.length) {
-    const lines = text.split(/\r?\n/);
-
-    lines.forEach(line => {
-      const odds = [...line.matchAll(
-        /(?<![\d.])(\d{1,2}[.,]\d{1,2})(?!\d)/g
-      )]
-      .map(m => Number(m[1].replace(",", ".")))
-      .filter(n => n > 1 && n < 100);
-
-      if (odds.length >= 3) {
-        for (let i = 0; i + 2 < odds.length; i += 3) {
-          rows.push({
-            home: "",
-            away: "",
-            odds: odds.slice(i, i + 3)
-          });
-        }
-      }
-    });
+   analysis=`
+   <p><b>Market estimates:</b></p>
+   ${labels.map((label,i)=>`
+    <p>${label}: ${probabilities[i].toFixed(1)}%</p>
+   `).join("")}
+   <p class="good">Highest implied probability: ${labels[highest]}</p>
+   <p class="small">Odds: ${m.odds.join(" / ")}</p>
+   <p class="small">These are normalized market probabilities, not independently verified forecasts.</p>
+   `;
+  }else{
+   analysis=`
+   <p class="warning">Insufficient odds data.</p>
+   <p class="small">No reliable 1X2 probability can be calculated from this match row.</p>
+   `;
   }
 
-  return rows.slice(0, 10);
-}
+  div.innerHTML=`
+   <h3>Match ${index+1}</h3>
+   <p>${escapeHTML(m.home)} VS ${escapeHTML(m.away)}</p>
+   ${analysis}
+  `;
 
+  output.appendChild(div);
 
- 
-
-function showCandidates(){
- const container=$("candidates");
- container.innerHTML="";
-
- if(!candidates.length){
- container.textContent=
- "No complete groups of three decimal odds were recognised. Enter the match manually below.";
- return;
- }
-
- candidates.forEach((c,i)=>{
- const div=document.createElement("div");
- div.className="candidate";
-
- div.innerHTML=`
- <strong>Possible match ${i+1}</strong>
- <div class="grid">
- <div>
- <label>Home team</label>
- <input id="ch${i}" placeholder="Enter home team">
- </div>
- <div>
- <label>Away team</label>
- <input id="ca${i}" placeholder="Enter away team">
- </div>
- </div>
- <div class="odds">
- <div><label>Home odds</label>
- <input id="o1${i}" type="number" step="0.01" value="${c.odds[0]}"></div>
- <div><label>Draw odds</label>
- <input id="ox${i}" type="number" step="0.01" value="${c.odds[1]}"></div>
- <div><label>Away odds</label>
- <input id="o2${i}" type="number" step="0.01" value="${c.odds[2]}"></div>
- </div>
- <button onclick="useCandidate(${i})">LOAD INTO ANALYSIS FORM</button>
- `;
- container.appendChild(div);
+  saveHistory({
+   home:m.home,
+   away:m.away,
+   odds:m.odds,
+   date:new Date().toLocaleString()
+  });
  });
+
+ showHistory();
 }
 
-function useCandidate(i){
- $("home").value=$("ch"+i).value;
- $("away").value=$("ca"+i).value;
- $("oddHome").value=$("o1"+i).value;
- $("oddDraw").value=$("ox"+i).value;
- $("oddAway").value=$("o2"+i).value;
-
- $("home").scrollIntoView({behavior:"smooth",block:"center"});
+function escapeHTML(str){
+ return str.replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
 }
 
-function analyse(){
- const home=$("home").value.trim();
- const away=$("away").value.trim();
- const a=Number($("oddHome").value);
- const b=Number($("oddDraw").value);
- const c=Number($("oddAway").value);
+function saveHistory(item){
+ let history=JSON.parse(
+  localStorage.getItem("shadowHistory")||"[]"
+ );
+ history.unshift(item);
+ history=history.slice(0,100);
+ localStorage.setItem("shadowHistory",JSON.stringify(history));
+}
 
- if(!home||!away||home.toLowerCase()===away.toLowerCase()){
- alert("Enter two different team names.");
- return;
- }
+function showHistory(){
+ const history=JSON.parse(
+  localStorage.getItem("shadowHistory")||"[]"
+ );
 
- if(![a,b,c].every(v=>Number.isFinite(v)&&v>1)){
- alert("Enter three valid decimal odds greater than 1.");
- return;
- }
-
- const total=1/a+1/b+1/c;
- const p1=100/a/total;
- const px=100/b/total;
- const p2=100/c/total;
-
- const outcomes=[
- {name:"Home win",value:p1},
- {name:"Draw",value:px},
- {name:"Away win",value:p2}
- ].sort((x,y)=>y.value-x.value);
-
- const best=outcomes[0];
-
- const match={
- id:Date.now(),
- home,away,a,b,c,p1,px,p2,
- prediction:best.name,
- actual:"",
- date:new Date().toLocaleString()
- };
-
- matches.unshift(match);
- persist();
- render();
-
- $("analysis").innerHTML=`
+ document.getElementById("history").innerHTML=
+ history.length?history.map(x=>`
  <div class="result">
- <div class="small">ESTIMATED MOST LIKELY OUTCOME</div>
- <div class="winner">${best.name}</div>
- <h3>${escapeHTML(home)} vs ${escapeHTML(away)}</h3>
- <div class="stat">Home: ${p1.toFixed(1)}%</div>
- <div class="stat">Draw: ${px.toFixed(1)}%</div>
- <div class="stat">Away: ${p2.toFixed(1)}%</div>
- <p class="small">These are normalized odds-implied estimates, not verified virtual match probabilities.</p>
- </div>`;
-
- $("matchSelect").value=String(match.id);
-}
-
-function saveResult(){
- const id=Number($("matchSelect").value);
- const m=matches.find(x=>x.id===id);
-
- if(!m){
- alert("Select a match first.");
- return;
- }
-
- if(m.actual){
- alert("This match already has a recorded result.");
- return;
- }
-
- m.actual=$("actual").value;
- persist();
- render();
- alert("Actual result saved.");
-}
-
-function render(){
- $("history").innerHTML="";
-
- if(!matches.length){
- $("history").textContent="No matches recorded yet.";
- }else{
- matches.forEach(m=>{
- const div=document.createElement("div");
- div.className="history-item";
-
- const title=document.createElement("strong");
- title.textContent=m.home+" vs "+m.away;
-
- const prediction=document.createElement("p");
- prediction.textContent="Estimated: "+m.prediction;
-
- const actual=document.createElement("p");
- actual.className="small";
- actual.textContent="Actual: "+(m.actual||"Pending result");
-
- div.append(title,prediction,actual);
- $("history").appendChild(div);
- });
- }
-
- $("matchSelect").innerHTML=
- '<option value="">Select a match</option>';
-
- matches.filter(m=>!m.actual).forEach(m=>{
- const option=document.createElement("option");
- option.value=m.id;
- option.textContent=m.home+" vs "+m.away;
- $("matchSelect").appendChild(option);
- });
-
- const settled=matches.filter(m=>m.actual);
- const correct=settled.filter(m=>m.actual===m.prediction).length;
- const rate=settled.length?correct/settled.length*100:0;
-
- $("stats").innerHTML=`
- <div class="stat">Total matches: ${matches.length}</div>
- <div class="stat">Settled matches: ${settled.length}</div>
- <div class="stat">Matched estimates: ${correct}</div>
- <div class="stat">Recorded match rate: ${rate.toFixed(1)}%</div>`;
+ <b>${escapeHTML(x.home)} VS ${escapeHTML(x.away)}</b>
+ <p class="small">${escapeHTML(x.date)}</p>
+ <p class="small">Odds: ${x.odds.join(" / ")||"Not available"}</p>
+ </div>
+ `).join(""):"<p class='small'>No saved predictions yet.</p>";
 }
 
 function clearHistory(){
- if(!confirm("Delete all saved match records from this browser?"))return;
- matches=[];
- persist();
- render();
- $("analysis").innerHTML="";
+ if(confirm("Delete all saved prediction history?")){
+  localStorage.removeItem("shadowHistory");
+  showHistory();
+ }
 }
 
-render();
+showHistory();
 </script>
 </body>
 </html>
